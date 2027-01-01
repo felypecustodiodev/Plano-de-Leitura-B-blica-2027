@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1e3a5f">
+<title>Plano de Leitura Bíblica 2027</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1e3a5f;
+    --primary-light: #e8eff7;
+    --accent: #16a34a;
+    --accent-bg: #dcfce7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(15,23,42,.15);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.82rem;
+    opacity: 0.88;
+  }
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .stat-value {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-top: 2px;
+    color: var(--primary);
+  }
+  .stat-value.danger { color: var(--danger); }
+  .stat-value.ok { color: var(--accent); }
+  .progress-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .progress-bar-bg {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1e3a5f, #16a34a);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+    width: 0%;
+  }
+  .next-card {
+    background: var(--primary-light);
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+  }
+  .next-card strong { color: var(--primary); }
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    background: #fff;
+  }
+  .filter-btn {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .day-card.done {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .day-card.late {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+  .day-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .check-wrap {
+    padding-top: 2px;
+  }
+  .check-wrap input[type="checkbox"] {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .day-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .day-reading {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .day-card.done .day-reading {
+    text-decoration: line-through;
+    color: #166534;
+  }
+  .doubt-box {
+    margin-top: 10px;
+  }
+  .doubt-box textarea {
+    width: 100%;
+    min-height: 44px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text);
+  }
+  .doubt-box textarea::placeholder {
+    color: #94a3b8;
+  }
+  .backup-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .btn-secondary {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 30;
+  }
+  .nav-btn {
+    padding: 11px 6px;
+    border: none;
+    background: transparent;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    color: var(--primary);
+    background: var(--primary-light);
+  }
+  .badge-late {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--danger);
+    background: var(--danger-bg);
+    padding: 2px 6px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="headerTitle">Plano de Leitura Bíblica 2027</h1>
+  <p id="headerSub">Salvo automaticamente no seu navegador (funciona offline)</p>
+</header>
+
+<div class="container">
+  <div id="panelView" style="display:none;"></div>
+  <div id="listView">
+    <div class="stats-grid" id="tabStats"></div>
+    <div class="next-card" id="nextCard"></div>
+    <div class="toolbar">
+      <input type="search" id="searchInput" class="search-input" placeholder="Buscar livro ou capítulo (ex.: Gênesis, Salmos)...">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="pending">Pendentes</button>
+      <button class="filter-btn" data-filter="doubts">Com dúvidas</button>
+    </div>
+    <div id="daysList"></div>
+    <div class="backup-bar">
+      <button class="btn-secondary" onclick="exportBackup()">Exportar backup (.json)</button>
+      <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Importar backup</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn" data-tab="panel">Painel</button>
+  <button class="nav-btn active" data-tab="plan1">1ª Leitura</button>
+  <button class="nav-btn" data-tab="plan2">2ª Leitura</button>
+</nav>
+
+<script>
+const PLAN_DATA = {"plan1": [{"date": "2027-01-01", "day": "sex", "reading": "Gênesis 1–6 · Mateus 1–2"}, {"date": "2027-01-02", "day": "sáb", "reading": "Gênesis 7–12 · Mateus 3–4"}, {"date": "2027-01-04", "day": "seg", "reading": "Gênesis 13–18 · Mateus 5–6"}, {"date": "2027-01-05", "day": "ter", "reading": "Gênesis 19–24 · Mateus 7–8"}, {"date": "2027-01-06", "day": "qua", "reading": "Gênesis 25–30 · Mateus 9–10"}, {"date": "2027-01-07", "day": "qui", "reading": "Gênesis 31–36 · Mateus 11–12"}, {"date": "2027-01-08", "day": "sex", "reading": "Gênesis 37–42 · Mateus 13–14"}, {"date": "2027-01-09", "day": "sáb", "reading": "Gênesis 43–48 · Mateus 15–16"}, {"date": "2027-01-11", "day": "seg", "reading": "Gênesis 49–50 · Êxodo 1–4 · Mateus 17–18"}, {"date": "2027-01-12", "day": "ter", "reading": "Êxodo 5–10 · Mateus 19–20"}, {"date": "2027-01-13", "day": "qua", "reading": "Êxodo 11–16 · Mateus 21–22"}, {"date": "2027-01-14", "day": "qui", "reading": "Êxodo 17–22 · Mateus 23–24"}, {"date": "2027-01-15", "day": "sex", "reading": "Êxodo 23–28 · Mateus 25–26"}, {"date": "2027-01-16", "day": "sáb", "reading": "Êxodo 29–34 · Mateus 27–28"}, {"date": "2027-01-18", "day": "seg", "reading": "Êxodo 35–40 · Marcos 1–2"}, {"date": "2027-01-19", "day": "ter", "reading": "Levítico 1–6 · Marcos 3–4"}, {"date": "2027-01-20", "day": "qua", "reading": "Levítico 7–12 · Marcos 5–6"}, {"date": "2027-01-21", "day": "qui", "reading": "Levítico 13–18 · Marcos 7–8"}, {"date": "2027-01-22", "day": "sex", "reading": "Levítico 19–24 · Marcos 9–10"}, {"date": "2027-01-23", "day": "sáb", "reading": "Levítico 25–27 · Números 1–3 · Marcos 11–12"}, {"date": "2027-01-25", "day": "seg", "reading": "Números 4–9 · Marcos 13–14"}, {"date": "2027-01-26", "day": "ter", "reading": "Números 10–15 · Marcos 15–16"}, {"date": "2027-01-27", "day": "qua", "reading": "Números 16–21 · Lucas 1–2"}, {"date": "2027-01-28", "day": "qui", "reading": "Números 22–27 · Lucas 3–4"}, {"date": "2027-01-29", "day": "sex", "reading": "Números 28–33 · Lucas 5–6"}, {"date": "2027-01-30", "day": "sáb", "reading": "Números 34–36 · Deuteronômio 1–3 · Lucas 7–8"}, {"date": "2027-02-01", "day": "seg", "reading": "Deuteronômio 4–9 · Lucas 9–10"}, {"date": "2027-02-02", "day": "ter", "reading": "Deuteronômio 10–15 · Lucas 11–12"}, {"date": "2027-02-03", "day": "qua", "reading": "Deuteronômio 16–21 · Lucas 13–14"}, {"date": "2027-02-04", "day": "qui", "reading": "Deuteronômio 22–27 · Lucas 15–16"}, {"date": "2027-02-05", "day": "sex", "reading": "Deuteronômio 28–33 · Lucas 17–18"}, {"date": "2027-02-06", "day": "sáb", "reading": "Deuteronômio 34 · Josué 1–5 · Lucas 19–20"}, {"date": "2027-02-08", "day": "seg", "reading": "Josué 6–11 · Lucas 21–22"}, {"date": "2027-02-09", "day": "ter", "reading": "Josué 12–17 · Lucas 23–24"}, {"date": "2027-02-10", "day": "qua", "reading": "Josué 18–23 · João 1–2"}, {"date": "2027-02-11", "day": "qui", "reading": "Josué 24 · Juízes 1–5 · João 3–4"}, {"date": "2027-02-12", "day": "sex", "reading": "Juízes 6–11 · João 5–6"}, {"date": "2027-02-13", "day": "sáb", "reading": "Juízes 12–17 · João 7–8"}, {"date": "2027-02-15", "day": "seg", "reading": "Juízes 18–21 · Rute 1–2 · João 9–10"}, {"date": "2027-02-16", "day": "ter", "reading": "Rute 3–4 · 1 Samuel 1–4 · João 11–12"}, {"date": "2027-02-17", "day": "qua", "reading": "1 Samuel 5–10 · João 13–14"}, {"date": "2027-02-18", "day": "qui", "reading": "1 Samuel 11–16 · João 15–16"}, {"date": "2027-02-19", "day": "sex", "reading": "1 Samuel 17–22 · João 17–18"}, {"date": "2027-02-20", "day": "sáb", "reading": "1 Samuel 23–28 · João 19–20"}, {"date": "2027-02-22", "day": "seg", "reading": "1 Samuel 29–31 · 2 Samuel 1–3 · João 21 · Atos 1"}, {"date": "2027-02-23", "day": "ter", "reading": "2 Samuel 4–9 · Atos 2–3"}, {"date": "2027-02-24", "day": "qua", "reading": "2 Samuel 10–15 · Atos 4–5"}, {"date": "2027-02-25", "day": "qui", "reading": "2 Samuel 16–21 · Atos 6–7"}, {"date": "2027-02-26", "day": "sex", "reading": "2 Samuel 22–24 · 1 Reis 1–3 · Atos 8–9"}, {"date": "2027-02-27", "day": "sáb", "reading": "1 Reis 4–9 · Atos 10–11"}, {"date": "2027-03-01", "day": "seg", "reading": "1 Reis 10–15 · Atos 12–13"}, {"date": "2027-03-02", "day": "ter", "reading": "1 Reis 16–21 · Atos 14–15"}, {"date": "2027-03-03", "day": "qua", "reading": "1 Reis 22 · 2 Reis 1–5 · Atos 16–17"}, {"date": "2027-03-04", "day": "qui", "reading": "2 Reis 6–11 · Atos 18–19"}, {"date": "2027-03-05", "day": "sex", "reading": "2 Reis 12–17 · Atos 20–21"}, {"date": "2027-03-06", "day": "sáb", "reading": "2 Reis 18–23 · Atos 22–23"}, {"date": "2027-03-08", "day": "seg", "reading": "2 Reis 24–25 · 1 Crônicas 1–4 · Atos 24–25"}, {"date": "2027-03-09", "day": "ter", "reading": "1 Crônicas 5–10 · Atos 26–27"}, {"date": "2027-03-10", "day": "qua", "reading": "1 Crônicas 11–16 · Atos 28 · Romanos 1"}, {"date": "2027-03-11", "day": "qui", "reading": "1 Crônicas 17–22 · Romanos 2–3"}, {"date": "2027-03-12", "day": "sex", "reading": "1 Crônicas 23–28 · Romanos 4–5"}, {"date": "2027-03-13", "day": "sáb", "reading": "1 Crônicas 29 · 2 Crônicas 1–5 · Romanos 6–7"}, {"date": "2027-03-15", "day": "seg", "reading": "2 Crônicas 6–11 · Romanos 8–9"}, {"date": "2027-03-16", "day": "ter", "reading": "2 Crônicas 12–17 · Romanos 10–11"}, {"date": "2027-03-17", "day": "qua", "reading": "2 Crônicas 18–23 · Romanos 12–13"}, {"date": "2027-03-18", "day": "qui", "reading": "2 Crônicas 24–29 · Romanos 14–15"}, {"date": "2027-03-19", "day": "sex", "reading": "2 Crônicas 30–35 · Romanos 16 · 1 Coríntios 1"}, {"date": "2027-03-20", "day": "sáb", "reading": "2 Crônicas 36 · Esdras 1–5 · 1 Coríntios 2–3"}, {"date": "2027-03-22", "day": "seg", "reading": "Esdras 6–10 · Neemias 1 · 1 Coríntios 4–5"}, {"date": "2027-03-23", "day": "ter", "reading": "Neemias 2–7 · 1 Coríntios 6–7"}, {"date": "2027-03-24", "day": "qua", "reading": "Neemias 8–13 · 1 Coríntios 8–9"}, {"date": "2027-03-25", "day": "qui", "reading": "Ester 1–6 · 1 Coríntios 10–11"}, {"date": "2027-03-26", "day": "sex", "reading": "Ester 7–10 · Jó 1–2 · 1 Coríntios 12–13"}, {"date": "2027-03-27", "day": "sáb", "reading": "Jó 3–8 · 1 Coríntios 14–15"}, {"date": "2027-03-29", "day": "seg", "reading": "Jó 9–14 · 1 Coríntios 16 · 2 Coríntios 1"}, {"date": "2027-03-30", "day": "ter", "reading": "Jó 15–20 · 2 Coríntios 2–3"}, {"date": "2027-03-31", "day": "qua", "reading": "Jó 21–26 · 2 Coríntios 4–5"}, {"date": "2027-04-01", "day": "qui", "reading": "Jó 27–32 · 2 Coríntios 6–7"}, {"date": "2027-04-02", "day": "sex", "reading": "Jó 33–38 · 2 Coríntios 8–9"}, {"date": "2027-04-03", "day": "sáb", "reading": "Jó 39–42 · Salmos 1–2 · 2 Coríntios 10–11"}, {"date": "2027-04-05", "day": "seg", "reading": "Salmos 3–8 · 2 Coríntios 12–13"}, {"date": "2027-04-06", "day": "ter", "reading": "Salmos 9–14 · Gálatas 1–2"}, {"date": "2027-04-07", "day": "qua", "reading": "Salmos 15–20 · Gálatas 3–4"}, {"date": "2027-04-08", "day": "qui", "reading": "Salmos 21–26 · Gálatas 5–6"}, {"date": "2027-04-09", "day": "sex", "reading": "Salmos 27–32 · Efésios 1–2"}, {"date": "2027-04-10", "day": "sáb", "reading": "Salmos 33–38 · Efésios 3–4"}, {"date": "2027-04-12", "day": "seg", "reading": "Salmos 39–44 · Efésios 5–6"}, {"date": "2027-04-13", "day": "ter", "reading": "Salmos 45–50 · Filipenses 1–2"}, {"date": "2027-04-14", "day": "qua", "reading": "Salmos 51–56 · Filipenses 3–4"}, {"date": "2027-04-15", "day": "qui", "reading": "Salmos 57–62 · Colossenses 1–2"}, {"date": "2027-04-16", "day": "sex", "reading": "Salmos 63–68 · Colossenses 3–4"}, {"date": "2027-04-17", "day": "sáb", "reading": "Salmos 69–74 · 1 Tessalonicenses 1–2"}, {"date": "2027-04-19", "day": "seg", "reading": "Salmos 75–80 · 1 Tessalonicenses 3–4"}, {"date": "2027-04-20", "day": "ter", "reading": "Salmos 81–86 · 1 Tessalonicenses 5 · 2 Tessalonicenses 1"}, {"date": "2027-04-21", "day": "qua", "reading": "Salmos 87–92 · 2 Tessalonicenses 2–3"}, {"date": "2027-04-22", "day": "qui", "reading": "Salmos 93–98 · 1 Timóteo 1–2"}, {"date": "2027-04-23", "day": "sex", "reading": "Salmos 99–104 · 1 Timóteo 3–4"}, {"date": "2027-04-24", "day": "sáb", "reading": "Salmos 105–110 · 1 Timóteo 5–6"}, {"date": "2027-04-26", "day": "seg", "reading": "Salmos 111–116 · 2 Timóteo 1–2"}, {"date": "2027-04-27", "day": "ter", "reading": "Salmos 117–122 · 2 Timóteo 3–4"}, {"date": "2027-04-28", "day": "qua", "reading": "Salmos 123–128 · Tito 1–2"}, {"date": "2027-04-29", "day": "qui", "reading": "Salmos 129–134 · Tito 3 · Filemom"}, {"date": "2027-04-30", "day": "sex", "reading": "Salmos 135–140 · Hebreus 1–2"}, {"date": "2027-05-01", "day": "sáb", "reading": "Salmos 141–146 · Hebreus 3–4"}, {"date": "2027-05-03", "day": "seg", "reading": "Salmos 147–150 · Provérbios 1–2 · Hebreus 5–6"}, {"date": "2027-05-04", "day": "ter", "reading": "Provérbios 3–8 · Hebreus 7–8"}, {"date": "2027-05-05", "day": "qua", "reading": "Provérbios 9–14 · Hebreus 9–10"}, {"date": "2027-05-06", "day": "qui", "reading": "Provérbios 15–20 · Hebreus 11–12"}, {"date": "2027-05-07", "day": "sex", "reading": "Provérbios 21–26 · Hebreus 13 · Tiago 1"}, {"date": "2027-05-08", "day": "sáb", "reading": "Provérbios 27–31 · Eclesiastes 1 · Tiago 2–3"}, {"date": "2027-05-10", "day": "seg", "reading": "Eclesiastes 2–7 · Tiago 4–5"}, {"date": "2027-05-11", "day": "ter", "reading": "Eclesiastes 8–12 · Cantares 1 · 1 Pedro 1–2"}, {"date": "2027-05-12", "day": "qua", "reading": "Cantares 2–7 · 1 Pedro 3–4"}, {"date": "2027-05-13", "day": "qui", "reading": "Cantares 8 · Isaías 1–5 · 1 Pedro 5 · 2 Pedro 1"}, {"date": "2027-05-14", "day": "sex", "reading": "Isaías 6–11 · 2 Pedro 2–3"}, {"date": "2027-05-15", "day": "sáb", "reading": "Isaías 12–17 · 1 João 1–2"}, {"date": "2027-05-17", "day": "seg", "reading": "Isaías 18–23 · 1 João 3–4"}, {"date": "2027-05-18", "day": "ter", "reading": "Isaías 24–29 · 1 João 5 · 2 João"}, {"date": "2027-05-19", "day": "qua", "reading": "Isaías 30–35 · 3 João · Judas"}, {"date": "2027-05-20", "day": "qui", "reading": "Isaías 36–41 · Apocalipse 1–2"}, {"date": "2027-05-21", "day": "sex", "reading": "Isaías 42–47 · Apocalipse 3–4"}, {"date": "2027-05-22", "day": "sáb", "reading": "Isaías 48–53 · Apocalipse 5–6"}, {"date": "2027-05-24", "day": "seg", "reading": "Isaías 54–59 · Apocalipse 7–8"}, {"date": "2027-05-25", "day": "ter", "reading": "Isaías 60–65 · Apocalipse 9–10"}, {"date": "2027-05-26", "day": "qua", "reading": "Isaías 66 · Jeremias 1–5 · Apocalipse 11–12"}, {"date": "2027-05-27", "day": "qui", "reading": "Jeremias 6–11 · Apocalipse 13–14"}, {"date": "2027-05-28", "day": "sex", "reading": "Jeremias 12–17 · Apocalipse 15–16"}, {"date": "2027-05-29", "day": "sáb", "reading": "Jeremias 18–23 · Apocalipse 17–18"}, {"date": "2027-05-31", "day": "seg", "reading": "Jeremias 24–29 · Apocalipse 19–20"}, {"date": "2027-06-01", "day": "ter", "reading": "Jeremias 30–35 · Apocalipse 21–22"}, {"date": "2027-06-02", "day": "qua", "reading": "Jeremias 36–43"}, {"date": "2027-06-03", "day": "qui", "reading": "Jeremias 44–51"}, {"date": "2027-06-04", "day": "sex", "reading": "Jeremias 52 · Lamentações 1–5 · Ezequiel 1–2"}, {"date": "2027-06-05", "day": "sáb", "reading": "Ezequiel 3–10"}, {"date": "2027-06-07", "day": "seg", "reading": "Ezequiel 11–18"}, {"date": "2027-06-08", "day": "ter", "reading": "Ezequiel 19–26"}, {"date": "2027-06-09", "day": "qua", "reading": "Ezequiel 27–34"}, {"date": "2027-06-10", "day": "qui", "reading": "Ezequiel 35–42"}, {"date": "2027-06-11", "day": "sex", "reading": "Ezequiel 43–48 · Daniel 1–2"}, {"date": "2027-06-12", "day": "sáb", "reading": "Daniel 3–10"}, {"date": "2027-06-14", "day": "seg", "reading": "Daniel 11–12 · Oseias 1–6"}, {"date": "2027-06-15", "day": "ter", "reading": "Oseias 7–14"}, {"date": "2027-06-16", "day": "qua", "reading": "Joel 1–3 · Amós 1–5"}, {"date": "2027-06-17", "day": "qui", "reading": "Amós 6–9 · Obadias · Jonas 1–3"}, {"date": "2027-06-18", "day": "sex", "reading": "Jonas 4 · Miqueias 1–7"}, {"date": "2027-06-19", "day": "sáb", "reading": "Naum 1–3 · Habacuque 1–3 · Sofonias 1–2"}, {"date": "2027-06-21", "day": "seg", "reading": "Sofonias 3 · Ageu 1–2 · Zacarias 1–5"}, {"date": "2027-06-22", "day": "ter", "reading": "Zacarias 6–13"}, {"date": "2027-06-23", "day": "qua", "reading": "Zacarias 14 · Malaquias 1–4"}], "plan2": [{"date": "2027-07-01", "day": "qui", "reading": "Gênesis 1–8"}, {"date": "2027-07-02", "day": "sex", "reading": "Gênesis 9–16"}, {"date": "2027-07-03", "day": "sáb", "reading": "Gênesis 17–24"}, {"date": "2027-07-05", "day": "seg", "reading": "Gênesis 25–32"}, {"date": "2027-07-06", "day": "ter", "reading": "Gênesis 33–40"}, {"date": "2027-07-07", "day": "qua", "reading": "Gênesis 41–48"}, {"date": "2027-07-08", "day": "qui", "reading": "Gênesis 49–50 · Jó 1–6"}, {"date": "2027-07-09", "day": "sex", "reading": "Jó 7–14"}, {"date": "2027-07-10", "day": "sáb", "reading": "Jó 15–22"}, {"date": "2027-07-12", "day": "seg", "reading": "Jó 23–30"}, {"date": "2027-07-13", "day": "ter", "reading": "Jó 31–38"}, {"date": "2027-07-14", "day": "qua", "reading": "Jó 39–42 · Êxodo 1–4"}, {"date": "2027-07-15", "day": "qui", "reading": "Êxodo 5–12"}, {"date": "2027-07-16", "day": "sex", "reading": "Êxodo 13–20"}, {"date": "2027-07-17", "day": "sáb", "reading": "Êxodo 21–28"}, {"date": "2027-07-19", "day": "seg", "reading": "Êxodo 29–36"}, {"date": "2027-07-20", "day": "ter", "reading": "Êxodo 37–40 · Levítico 1–4"}, {"date": "2027-07-21", "day": "qua", "reading": "Levítico 5–12"}, {"date": "2027-07-22", "day": "qui", "reading": "Levítico 13–20"}, {"date": "2027-07-23", "day": "sex", "reading": "Levítico 21–27 · Números 1"}, {"date": "2027-07-24", "day": "sáb", "reading": "Números 2–9"}, {"date": "2027-07-26", "day": "seg", "reading": "Números 10–17"}, {"date": "2027-07-27", "day": "ter", "reading": "Números 18–25"}, {"date": "2027-07-28", "day": "qua", "reading": "Números 26–33"}, {"date": "2027-07-29", "day": "qui", "reading": "Números 34–36 · Deuteronômio 1–5"}, {"date": "2027-07-30", "day": "sex", "reading": "Deuteronômio 6–13"}, {"date": "2027-07-31", "day": "sáb", "reading": "Deuteronômio 14–21"}, {"date": "2027-08-02", "day": "seg", "reading": "Deuteronômio 22–29"}, {"date": "2027-08-03", "day": "ter", "reading": "Deuteronômio 30–34 · Josué 1–3"}, {"date": "2027-08-04", "day": "qua", "reading": "Josué 4–11"}, {"date": "2027-08-05", "day": "qui", "reading": "Josué 12–19"}, {"date": "2027-08-06", "day": "sex", "reading": "Josué 20–24 · Juízes 1–3"}, {"date": "2027-08-07", "day": "sáb", "reading": "Juízes 4–11"}, {"date": "2027-08-09", "day": "seg", "reading": "Juízes 12–19"}, {"date": "2027-08-10", "day": "ter", "reading": "Juízes 20–21 · Rute 1–4 · 1 Samuel 1–2"}, {"date": "2027-08-11", "day": "qua", "reading": "1 Samuel 3–10"}, {"date": "2027-08-12", "day": "qui", "reading": "1 Samuel 11–18"}, {"date": "2027-08-13", "day": "sex", "reading": "1 Samuel 19–26"}, {"date": "2027-08-14", "day": "sáb", "reading": "1 Samuel 27–31 · 2 Samuel 1–3"}, {"date": "2027-08-16", "day": "seg", "reading": "2 Samuel 4–11"}, {"date": "2027-08-17", "day": "ter", "reading": "2 Samuel 12–19"}, {"date": "2027-08-18", "day": "qua", "reading": "2 Samuel 20–24 · 1 Crônicas 1–3"}, {"date": "2027-08-19", "day": "qui", "reading": "1 Crônicas 4–11"}, {"date": "2027-08-20", "day": "sex", "reading": "1 Crônicas 12–19"}, {"date": "2027-08-21", "day": "sáb", "reading": "1 Crônicas 20–27"}, {"date": "2027-08-23", "day": "seg", "reading": "1 Crônicas 28–29 · Salmos 1–6"}, {"date": "2027-08-24", "day": "ter", "reading": "Salmos 7–14"}, {"date": "2027-08-25", "day": "qua", "reading": "Salmos 15–22"}, {"date": "2027-08-26", "day": "qui", "reading": "Salmos 23–30"}, {"date": "2027-08-27", "day": "sex", "reading": "Salmos 31–38"}, {"date": "2027-08-28", "day": "sáb", "reading": "Salmos 39–46"}, {"date": "2027-08-30", "day": "seg", "reading": "Salmos 47–54"}, {"date": "2027-08-31", "day": "ter", "reading": "Salmos 55–62"}, {"date": "2027-09-01", "day": "qua", "reading": "Salmos 63–70"}, {"date": "2027-09-02", "day": "qui", "reading": "Salmos 71–78"}, {"date": "2027-09-03", "day": "sex", "reading": "Salmos 79–86"}, {"date": "2027-09-04", "day": "sáb", "reading": "Salmos 87–94"}, {"date": "2027-09-06", "day": "seg", "reading": "Salmos 95–102"}, {"date": "2027-09-07", "day": "ter", "reading": "Salmos 103–110"}, {"date": "2027-09-08", "day": "qua", "reading": "Salmos 111–118"}, {"date": "2027-09-09", "day": "qui", "reading": "Salmos 119–126"}, {"date": "2027-09-10", "day": "sex", "reading": "Salmos 127–134"}, {"date": "2027-09-11", "day": "sáb", "reading": "Salmos 135–142"}, {"date": "2027-09-13", "day": "seg", "reading": "Salmos 143–150"}, {"date": "2027-09-14", "day": "ter", "reading": "1 Reis 1–8"}, {"date": "2027-09-15", "day": "qua", "reading": "1 Reis 9–16"}, {"date": "2027-09-16", "day": "qui", "reading": "1 Reis 17–22 · Provérbios 1–2"}, {"date": "2027-09-17", "day": "sex", "reading": "Provérbios 3–10"}, {"date": "2027-09-18", "day": "sáb", "reading": "Provérbios 11–18"}, {"date": "2027-09-20", "day": "seg", "reading": "Provérbios 19–26"}, {"date": "2027-09-21", "day": "ter", "reading": "Provérbios 27–31 · Cantares 1–3"}, {"date": "2027-09-22", "day": "qua", "reading": "Cantares 4–8 · Eclesiastes 1–3"}, {"date": "2027-09-23", "day": "qui", "reading": "Eclesiastes 4–11"}, {"date": "2027-09-24", "day": "sex", "reading": "Eclesiastes 12 · 2 Reis 1–7"}, {"date": "2027-09-25", "day": "sáb", "reading": "2 Reis 8–15"}, {"date": "2027-09-27", "day": "seg", "reading": "2 Reis 16–23"}, {"date": "2027-09-28", "day": "ter", "reading": "2 Reis 24–25 · 2 Crônicas 1–6"}, {"date": "2027-09-29", "day": "qua", "reading": "2 Crônicas 7–14"}, {"date": "2027-09-30", "day": "qui", "reading": "2 Crônicas 15–22"}, {"date": "2027-10-01", "day": "sex", "reading": "2 Crônicas 23–30"}, {"date": "2027-10-02", "day": "sáb", "reading": "2 Crônicas 31–36 · Jonas 1–2"}, {"date": "2027-10-04", "day": "seg", "reading": "Jonas 3–4 · Amós 1–6"}, {"date": "2027-10-05", "day": "ter", "reading": "Amós 7–9 · Oseias 1–5"}, {"date": "2027-10-06", "day": "qua", "reading": "Oseias 6–13"}, {"date": "2027-10-07", "day": "qui", "reading": "Oseias 14 · Isaías 1–7"}, {"date": "2027-10-08", "day": "sex", "reading": "Isaías 8–15"}, {"date": "2027-10-09", "day": "sáb", "reading": "Isaías 16–23"}, {"date": "2027-10-11", "day": "seg", "reading": "Isaías 24–31"}, {"date": "2027-10-12", "day": "ter", "reading": "Isaías 32–39"}, {"date": "2027-10-13", "day": "qua", "reading": "Isaías 40–47"}, {"date": "2027-10-14", "day": "qui", "reading": "Isaías 48–55"}, {"date": "2027-10-15", "day": "sex", "reading": "Isaías 56–63"}, {"date": "2027-10-16", "day": "sáb", "reading": "Isaías 64–66 · Miqueias 1–5"}, {"date": "2027-10-18", "day": "seg", "reading": "Miqueias 6–7 · Naum 1–3 · Sofonias 1–3"}, {"date": "2027-10-19", "day": "ter", "reading": "Habacuque 1–3 · Jeremias 1–5"}, {"date": "2027-10-20", "day": "qua", "reading": "Jeremias 6–13"}, {"date": "2027-10-21", "day": "qui", "reading": "Jeremias 14–21"}, {"date": "2027-10-22", "day": "sex", "reading": "Jeremias 22–29"}, {"date": "2027-10-23", "day": "sáb", "reading": "Jeremias 30–37"}, {"date": "2027-10-25", "day": "seg", "reading": "Jeremias 38–45"}, {"date": "2027-10-26", "day": "ter", "reading": "Jeremias 46–52 · Lamentações 1"}, {"date": "2027-10-27", "day": "qua", "reading": "Lamentações 2–5 · Obadias · Ezequiel 1–3"}, {"date": "2027-10-28", "day": "qui", "reading": "Ezequiel 4–11"}, {"date": "2027-10-29", "day": "sex", "reading": "Ezequiel 12–19"}, {"date": "2027-10-30", "day": "sáb", "reading": "Ezequiel 20–27"}, {"date": "2027-11-01", "day": "seg", "reading": "Ezequiel 28–35"}, {"date": "2027-11-02", "day": "ter", "reading": "Ezequiel 36–43"}, {"date": "2027-11-03", "day": "qua", "reading": "Ezequiel 44–48 · Daniel 1–3"}, {"date": "2027-11-04", "day": "qui", "reading": "Daniel 4–11"}, {"date": "2027-11-05", "day": "sex", "reading": "Daniel 12 · Esdras 1–7"}, {"date": "2027-11-06", "day": "sáb", "reading": "Esdras 8–10 · Ageu 1–2 · Zacarias 1–3"}, {"date": "2027-11-08", "day": "seg", "reading": "Zacarias 4–11"}, {"date": "2027-11-09", "day": "ter", "reading": "Zacarias 12–14 · Ester 1–5"}, {"date": "2027-11-10", "day": "qua", "reading": "Ester 6–10 · Neemias 1–3"}, {"date": "2027-11-11", "day": "qui", "reading": "Neemias 4–11"}, {"date": "2027-11-12", "day": "sex", "reading": "Neemias 12–13 · Malaquias 1–4 · Joel 1–2"}, {"date": "2027-11-13", "day": "sáb", "reading": "Joel 3 · Marcos 1–7"}, {"date": "2027-11-15", "day": "seg", "reading": "Marcos 8–15"}, {"date": "2027-11-16", "day": "ter", "reading": "Marcos 16 · Mateus 1–7"}, {"date": "2027-11-17", "day": "qua", "reading": "Mateus 8–15"}, {"date": "2027-11-18", "day": "qui", "reading": "Mateus 16–23"}, {"date": "2027-11-19", "day": "sex", "reading": "Mateus 24–28 · Lucas 1–3"}, {"date": "2027-11-20", "day": "sáb", "reading": "Lucas 4–11"}, {"date": "2027-11-22", "day": "seg", "reading": "Lucas 12–19"}, {"date": "2027-11-23", "day": "ter", "reading": "Lucas 20–24 · Atos 1–3"}, {"date": "2027-11-24", "day": "qua", "reading": "Atos 4–11"}, {"date": "2027-11-25", "day": "qui", "reading": "Atos 12–19"}, {"date": "2027-11-26", "day": "sex", "reading": "Atos 20–27"}, {"date": "2027-11-27", "day": "sáb", "reading": "Atos 28 · Tiago 1–5 · Gálatas 1–2"}, {"date": "2027-11-29", "day": "seg", "reading": "Gálatas 3–6 · 1 Tessalonicenses 1–4"}, {"date": "2027-11-30", "day": "ter", "reading": "1 Tessalonicenses 5 · 2 Tessalonicenses 1–3 · 1 Coríntios 1–4"}, {"date": "2027-12-01", "day": "qua", "reading": "1 Coríntios 5–12"}, {"date": "2027-12-02", "day": "qui", "reading": "1 Coríntios 13–16 · 2 Coríntios 1–4"}, {"date": "2027-12-03", "day": "sex", "reading": "2 Coríntios 5–12"}, {"date": "2027-12-04", "day": "sáb", "reading": "2 Coríntios 13 · Romanos 1–7"}, {"date": "2027-12-06", "day": "seg", "reading": "Romanos 8–15"}, {"date": "2027-12-07", "day": "ter", "reading": "Romanos 16 · Efésios 1–6 · Colossenses 1"}, {"date": "2027-12-08", "day": "qua", "reading": "Colossenses 2–4 · Filemom · Filipenses 1–4"}, {"date": "2027-12-09", "day": "qui", "reading": "1 Timóteo 1–6 · Tito 1–2"}, {"date": "2027-12-10", "day": "sex", "reading": "Tito 3 · 1 Pedro 1–5 · 2 Timóteo 1–2"}, {"date": "2027-12-11", "day": "sáb", "reading": "2 Timóteo 3–4 · 2 Pedro 1–3 · Judas · Hebreus 1–2"}, {"date": "2027-12-13", "day": "seg", "reading": "Hebreus 3–10"}, {"date": "2027-12-14", "day": "ter", "reading": "Hebreus 11–13 · João 1–5"}, {"date": "2027-12-15", "day": "qua", "reading": "João 6–13"}, {"date": "2027-12-16", "day": "qui", "reading": "João 14–21"}, {"date": "2027-12-17", "day": "sex", "reading": "1 João 1–5 · 2 João · 3 João · Apocalipse 1"}, {"date": "2027-12-18", "day": "sáb", "reading": "Apocalipse 2–9"}, {"date": "2027-12-20", "day": "seg", "reading": "Apocalipse 10–17"}, {"date": "2027-12-21", "day": "ter", "reading": "Apocalipse 18–22"}]};
+const STORAGE_KEY = 'plano_biblico_2027_v1';
+
+let state = loadState();
+let currentTab = 'plan1';
+let currentFilter = 'all';
+let searchQuery = '';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { checked: {}, doubts: {} };
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatBR(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function getPlanStats(planKey) {
+  const list = PLAN_DATA[planKey];
+  const today = todayISO();
+  let done = 0, late = 0, doubts = 0, nextItem = null;
+  list.forEach((item, idx) => {
+    const key = `${planKey}_${idx}`;
+    const isChecked = !!state.checked[key];
+    const doubtText = (state.doubts[key] || '').trim();
+    if (isChecked) done++;
+    else {
+      if (!nextItem) nextItem = { ...item, idx };
+      if (item.date < today) late++;
+    }
+    if (doubtText.length > 0) doubts++;
+  });
+  const total = list.length;
+  const pct = total ? ((done / total) * 100).toFixed(1) : '0.0';
+  return { done, total, pct, late, doubts, nextItem };
+}
+
+function renderPanel() {
+  const s1 = getPlanStats('plan1');
+  const s2 = getPlanStats('plan2');
+  const totalDone = s1.done + s2.done;
+  const totalDays = s1.total + s2.total;
+  const totalPct = ((totalDone / totalDays) * 100).toFixed(1);
+  const totalLate = s1.late + s2.late;
+  const totalDoubts = s1.doubts + s2.doubts;
+
+  document.getElementById('headerTitle').textContent = 'Painel · Leitura Bíblica 2027';
+  document.getElementById('headerSub').textContent = 'Resumo geral do seu progresso anual';
+
+  document.getElementById('panelView').innerHTML = `
+    <div class="progress-card">
+      <div class="progress-header">
+        <span>Progresso Geral</span>
+        <span>${totalDone} / ${totalDays} dias (${totalPct}%)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:${totalPct}%"></div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Dias Lidos</div>
+        <div class="stat-value ok">${totalDone}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Em Atraso</div>
+        <div class="stat-value ${totalLate > 0 ? 'danger' : ''}">${totalLate}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Dúvidas Registradas</div>
+        <div class="stat-value">${totalDoubts}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Restantes</div>
+        <div class="stat-value">${totalDays - totalDone}</div>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="progress-header">
+        <span>1ª Leitura (Canônica)</span>
+        <span>${s1.done} / ${s1.total} (${s1.pct}%)</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${s1.pct}%"></div></div>
+      <p style="margin:8px 0 0;font-size:0.84rem;color:var(--muted)">
+        Próxima: ${s1.nextItem ? `${formatBR(s1.nextItem.date)} · ${s1.nextItem.reading}` : 'Concluída!'}
+      </p>
+    </div>
+    <div class="progress-card">
+      <div class="progress-header">
+        <span>2ª Leitura (Cronológica)</span>
+        <span>${s2.done} / ${s2.total} (${s2.pct}%)</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${s2.pct}%"></div></div>
+      <p style="margin:8px 0 0;font-size:0.84rem;color:var(--muted)">
+        Próxima: ${s2.nextItem ? `${formatBR(s2.nextItem.date)} · ${s2.nextItem.reading}` : 'Concluída!'}
+      </p>
+    </div>
+  `;
+}
+
+function renderList(planKey) {
+  const s = getPlanStats(planKey);
+  const list = PLAN_DATA[planKey];
+  const today = todayISO();
+
+  document.getElementById('headerTitle').textContent =
+    planKey === 'plan1' ? '1ª Leitura · Ordem Canônica' : '2ª Leitura · Cronológica';
+  document.getElementById('headerSub').textContent =
+    `${s.done} de ${s.total} dias (${s.pct}%) · ${s.doubts} dúvidas`;
+
+  document.getElementById('tabStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Progresso</div>
+      <div class="stat-value ok">${s.pct}%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Em Atraso</div>
+      <div class="stat-value ${s.late > 0 ? 'danger' : ''}">${s.late}</div>
+    </div>
+  `;
+
+  document.getElementById('nextCard').innerHTML = s.nextItem
+    ? `<strong>Próxima leitura:</strong> ${formatBR(s.nextItem.date)} (${s.nextItem.day}) — ${s.nextItem.reading}`
+    : `<strong>Parabéns!</strong> Você concluiu todos os dias desta leitura.`;
+
+  const q = searchQuery.trim().toLowerCase();
+  const cards = [];
+
+  list.forEach((item, idx) => {
+    const key = `${planKey}_${idx}`;
+    const isChecked = !!state.checked[key];
+    const doubtVal = state.doubts[key] || '';
+    const isLate = !isChecked && item.date < today;
+
+    if (currentFilter === 'pending' && isChecked) return;
+    if (currentFilter === 'doubts' && doubtVal.trim() === '') return;
+    if (q && !item.reading.toLowerCase().includes(q) && !doubtVal.toLowerCase().includes(q) && !formatBR(item.date).includes(q)) return;
+
+    const cardClass = isChecked ? 'day-card done' : (isLate ? 'day-card late' : 'day-card');
+    const lateBadge = isLate ? '<span class="badge-late">Atrasado</span>' : '';
+
+    cards.push(`
+      <div class="${cardClass}">
+        <div class="day-top">
+          <div class="check-wrap">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${key}', this.checked)">
+          </div>
+          <div style="flex:1">
+            <div class="day-meta">${formatBR(item.date)} · ${item.day}${lateBadge}</div>
+            <div class="day-reading">${item.reading}</div>
+          </div>
+        </div>
+        <div class="doubt-box">
+          <textarea placeholder="Escreva suas dúvidas ou reflexões deste texto..." oninput="saveDoubt('${key}', this.value)">${escapeHtml(doubtVal)}</textarea>
+        </div>
+      </div>
+    `);
+  });
+
+  document.getElementById('daysList').innerHTML = cards.length
+    ? cards.join('')
+    : '<div class="progress-card" style="text-align:center;color:var(--muted)">Nenhuma leitura encontrada com esse filtro.</div>';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function toggleCheck(key, checked) {
+  state.checked[key] = checked;
+  saveState();
+  render();
+}
+
+function saveDoubt(key, val) {
+  state.doubts[key] = val;
+  saveState();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'backup-leitura-biblica-2027.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && typeof parsed === 'object') {
+        state = { checked: parsed.checked || {}, doubts: parsed.doubts || {} };
+        saveState();
+        render();
+        alert('Backup importado com sucesso!');
+      }
+    } catch (e) {
+      alert('Arquivo inválido.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function render() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === currentTab);
+  });
+  if (currentTab === 'panel') {
+    document.getElementById('panelView').style.display = 'block';
+    document.getElementById('listView').style.display = 'none';
+    renderPanel();
+  } else {
+    document.getElementById('panelView').style.display = 'none';
+    document.getElementById('listView').style.display = 'block';
+    renderList(currentTab);
+  }
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentTab = btn.dataset.tab;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
