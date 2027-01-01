@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#1e3a5f">
 <title>Plano de Leitura Bíblica 2027</title>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1e3a5f">
+  
 <style>
   :root {
     --bg: #f4f6f9;
@@ -556,5 +559,13 @@ document.getElementById('searchInput').addEventListener('input', (e) => {
 
 render();
 </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+  </script>
+  
 </body>
 </html>
