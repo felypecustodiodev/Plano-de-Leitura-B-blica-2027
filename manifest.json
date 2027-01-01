@@ -1,5 +1,5 @@
 {
-  "id": "/Plano-de-Leitura-B-blica-2027/",
+  "id": "./",
   "name": "Plano de Leitura Bíblica 2027",
   "short_name": "Leitura 2027",
   "start_url": "./",
@@ -9,15 +9,16 @@
   "theme_color": "#1e3a5f",
   "icons": [
     {
-      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4d6.png",
-      "sizes": "72x72",
-      "type": "image/png"
-    },
-    {
-      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/512x512/1f4d6.png",
-      "sizes": "512x512",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
