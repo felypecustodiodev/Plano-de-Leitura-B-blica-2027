@@ -1,4 +1,5 @@
 {
+  "id": "/Plano-de-Leitura-B-blica-2027/",
   "name": "Plano de Leitura Bíblica 2027",
   "short_name": "Leitura 2027",
   "start_url": "./",
@@ -15,7 +16,8 @@
     {
       "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/512x512/1f4d6.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
